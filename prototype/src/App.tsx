@@ -97,7 +97,14 @@ export function App() {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState('Inbox');
   const [showCreate, setShowCreate] = useState(false);
+
+  // Create Issue form state
   const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [priority, setPriority] = useState<Issue['priority']>('Normal');
+  const [assignee, setAssignee] = useState('Unassigned');
+  const [status, setStatus] = useState<Issue['status']>('Todo');
+
   const [selected, setSelected] = useState<string | null>(null);
 
   const visible = useMemo(
@@ -126,6 +133,14 @@ export function App() {
     }
   }
 
+  function resetCreateForm() {
+    setTitle('');
+    setDescription('');
+    setPriority('Normal');
+    setAssignee('Unassigned');
+    setStatus('Todo');
+  }
+
   function createIssue() {
     if (!title.trim()) return;
 
@@ -142,17 +157,17 @@ export function App() {
     const issue: Issue = {
       id: `DEMO-${nextNumber}`,
       title: title.trim(),
-      description: '',
-      status: 'Todo',
-      priority: 'Normal',
-      assignee: 'Unassigned',
+      description: description.trim(),
+      status,
+      priority,
+      assignee,
       createdAt: now,
       updatedAt: now
     };
 
     commit([issue, ...issues]);
     setSelected(issue.id);
-    setTitle('');
+    resetCreateForm();
     setShowCreate(false);
   }
 
@@ -397,7 +412,10 @@ export function App() {
       {showCreate && (
         <div
           className="modal-backdrop"
-          onClick={() => setShowCreate(false)}
+          onClick={() => {
+            resetCreateForm();
+            setShowCreate(false);
+          }}
         >
           <div
             className="modal"
@@ -405,22 +423,79 @@ export function App() {
           >
             <div className="modal-title">Create issue</div>
 
-            <input
-              autoFocus
-              value={title}
-              onChange={event => setTitle(event.target.value)}
-              onKeyDown={event =>
-                event.key === 'Enter' && createIssue()
-              }
-              placeholder="Issue title…"
-            />
+            <div className="modal-form-field">
+              <label htmlFor="issue-title">Title</label>
+              <input
+                id="issue-title"
+                autoFocus
+                value={title}
+                onChange={event => setTitle(event.target.value)}
+                onKeyDown={event =>
+                  event.key === 'Enter' && createIssue()
+                }
+                placeholder="Issue title…"
+              />
+            </div>
+
+            <div className="modal-form-field">
+              <label htmlFor="issue-description">Description</label>
+              <textarea
+                id="issue-description"
+                value={description}
+                onChange={event => setDescription(event.target.value)}
+                placeholder="Add a description..."
+                rows={4}
+              />
+            </div>
+
+            <div className="modal-form-field">
+              <label htmlFor="issue-priority">Priority</label>
+              <select
+                id="issue-priority"
+                value={priority}
+                onChange={event =>
+                  setPriority(event.target.value as Issue['priority'])
+                }
+              >
+                <option value="Urgent">Urgent</option>
+                <option value="High">High</option>
+                <option value="Normal">Normal</option>
+              </select>
+            </div>
+
+            <div className="modal-form-field">
+              <label htmlFor="issue-assignee">Assignee</label>
+              <select
+                id="issue-assignee"
+                value={assignee}
+                onChange={event => setAssignee(event.target.value)}
+              >
+                <option value="Unassigned">Unassigned</option>
+                <option value="Sanjay">Sanjay</option>
+              </select>
+            </div>
+
+            <div className="modal-form-field">
+              <label htmlFor="issue-status">Status</label>
+              <select
+                id="issue-status"
+                value={status}
+                onChange={event =>
+                  setStatus(event.target.value as Issue['status'])
+                }
+              >
+                <option value="Todo">Todo</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done</option>
+              </select>
+            </div>
 
             <div className="modal-footer">
               <button
                 className="secondary"
                 onClick={() => {
+                  resetCreateForm();
                   setShowCreate(false);
-                  setTitle('');
                 }}
               >
                 Cancel
